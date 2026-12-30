@@ -39,3 +39,37 @@ fn total(order: &Order) -> Option<u64> {
 fn main() {
 
 }
+
+#[cfg(test)]
+mod tests {
+    use std::assert_eq;
+
+use super::*;
+
+    fn line(quantity: u32, unit_price_paise: u64) -> Line {
+        Line {
+            item_id: "chg-01".to_string(),
+            seller: "acme".to_string(),
+            quantity,
+            unit_price_paise,
+        }
+    }
+
+    #[test]
+    fn totals_one_line() {
+        let order = Order { lines: vec![line(2, 30000)] };
+        assert_eq!(total(&order), Some(60000));
+    }
+
+    #[test]
+    fn totals_two_line() {
+        let order = Order { lines:vec![line(1,60000), line(1,50000)]};
+        assert_eq!(total(&order),Some(110000));
+    }
+
+    #[test]
+    fn price_overflow() {
+        let order = Order { lines: vec![line(2,u64::MAX)]};
+        assert_eq!(total(&order), None);
+    }
+}
