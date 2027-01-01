@@ -9,7 +9,8 @@ pub enum Decision {
 
 #[derive(Debug, PartialEq)]
 pub enum AskReason {
-    NewSeller(String)
+    NewSeller(String),
+    IncreasedPrice(String,u64,u64) //item_id,new price, old price
 }
 
 #[derive(Debug, PartialEq)]
@@ -29,7 +30,7 @@ pub struct Line {
     pub brand: String,
     pub seller: String,
     pub quantity: u32,
-    pub unit_price_paise: u64,
+    pub unit_price: u64,
 }
 
 pub struct Order {
@@ -43,4 +44,8 @@ pub struct Rules {
     pub blocked_sellers: HashSet<String>,
     pub blocked_items: HashSet<String>,
     pub blocked_brands: HashSet<String>
+}
+
+pub struct ItemRecord {
+    pub last_unit_price:u64,
 }
