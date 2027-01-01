@@ -20,7 +20,7 @@ pub enum Reason {
     BlockedSeller,
     BlockedItem,
     BlockedBrand,
-    OverOrderLimit,
+    SingleOrderLimit,
     OverDailyBudget,
 }
 
@@ -30,7 +30,6 @@ pub struct Line {
     pub seller: String,
     pub quantity: u32,
     pub unit_price_paise: u64,
-
 }
 
 pub struct Order {
@@ -40,7 +39,6 @@ pub struct Order {
 pub struct Rules {
     pub single_order_limit:u64,
     pub daily_budget:u64,
-    pub approval_threshold_paise: u64,
     pub approved_sellers: HashSet<String>, 
     pub blocked_sellers: HashSet<String>,
     pub blocked_items: HashSet<String>,
