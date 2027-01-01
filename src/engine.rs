@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crate::domain::{Decision::{self, Approve}, Line, Order, Reason, Rules, AskReason};
+use crate::domain::{AskReason, Decision::{self, Approve}, Line, Order, Reason::{self, BlockedBrand}, Rules};
 
 fn has_zero_values(order: &Order) -> bool {
 
@@ -39,9 +39,15 @@ pub fn evaluate(order: &Order, rules: &Rules) -> Decision {
         None => return Decision::Reject(Reason::TotalOverflow),
     };
 
+
+
     for line in &order.lines {
         if rules.blocked_sellers.contains(&line.seller) {
             return Decision::Reject(Reason::BlockedSeller);
+        } else if rules.blocked_brands.contains(&line.brand) {
+            return Decision::Reject(Reason::BlockedBrand);
+        } else if rules.blocked_items.contains(&line.item_id) {
+            return Decision::Reject(Reason::BlockedItem);
         } else if !rules.approved_sellers.contains(&line.seller) {
             asks.push(AskReason::NewSeller(line.seller.clone()));
         }
@@ -58,6 +64,8 @@ pub fn evaluate(order: &Order, rules: &Rules) -> Decision {
 mod tests {
     use std::collections::hash_set;
 
+use crate::domain::Reason::BlockedItem;
+
 use super::*;
 
     fn line(quantity: u32, unit_price_paise: u64) -> Line {
@@ -66,6 +74,7 @@ use super::*;
             seller: "acme".to_string(),
             quantity,
             unit_price_paise,
+            brand:"generic".to_string()
         }
     }
 
@@ -75,7 +84,9 @@ use super::*;
             daily_budget: 200000,
             approval_threshold_paise: 80_000,
             approved_sellers: HashSet::from(["acme".to_string(), "bingo".to_string()]),
-            blocked_sellers: HashSet::from(["badco".to_string()])
+            blocked_sellers: HashSet::from(["badco".to_string()]),
+            blocked_items:HashSet::from(["blocked_item".to_string()]),
+            blocked_brands:HashSet::from(["blocked_brand".to_string()])
         }
     }
 
@@ -194,5 +205,24 @@ use super::*;
         }        
     }
 
-    
+    #[test]
+    fn reject_blocked_item(){
+        let bad_item = Line {
+            item_id : "blocked_item".to_string(),
+            ..line(1,100)
+        };
+
+        let order = Order { lines: vec![bad_item] };
+        assert_eq!(evaluate(&order, &rules()), Decision::Reject(BlockedItem));
+    }
+
+    fn reject_blocked_brand(){
+        let bad_brand = Line {
+            brand : "blocked_brand".to_string(),
+            ..line(1,100)
+        };
+
+        let order = Order { lines: vec![bad_brand] };
+        assert_eq!(evaluate(&order, &rules()), Decision::Reject(BlockedBrand));
+    }   
 }

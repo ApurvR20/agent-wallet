@@ -26,9 +26,11 @@ pub enum Reason {
 
 pub struct Line {
     pub item_id: String,
+    pub brand: String,
     pub seller: String,
     pub quantity: u32,
     pub unit_price_paise: u64,
+
 }
 
 pub struct Order {
@@ -40,5 +42,7 @@ pub struct Rules {
     pub daily_budget:u64,
     pub approval_threshold_paise: u64,
     pub approved_sellers: HashSet<String>, 
-    pub blocked_sellers: HashSet<String>
+    pub blocked_sellers: HashSet<String>,
+    pub blocked_items: HashSet<String>,
+    pub blocked_brands: HashSet<String>
 }
