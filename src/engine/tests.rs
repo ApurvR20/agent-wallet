@@ -18,9 +18,11 @@ fn rules() -> Rules {
         single_order_limit: 100000,
         daily_budget: 200000,
         approved_sellers: HashSet::from(["acme".to_string(), "bingo".to_string()]),
-        blocked_sellers: HashSet::from(["badco".to_string()]),
-        blocked_items:HashSet::from(["blocked_item".to_string()]),
-        blocked_brands:HashSet::from(["blocked_brand".to_string()])
+        blocked : Blocklist { 
+            sellers: HashSet::from(["badco".to_string()]), 
+            items: HashSet::from(["blocked_item".to_string()]), 
+            brands: HashSet::from(["blocked_brand".to_string()])
+        }
     }
 }
 
@@ -219,4 +221,17 @@ assert_eq!(
     decide_with_history(2, 101),
     Decision::Ask(vec![AskReason::IncreasedPrice("chg-01".to_string(), 101, 100)])
 );
+}
+
+#[test]
+fn ask_for_new_seller_and_price_increase(){
+
+    let new_seller = Line {
+    seller: "new_seller".to_string(),
+    ..line(1, 200)
+    };
+
+    let order = Order { lines: vec![new_seller] };
+
+    assert_eq!(evaluate(&order, &rules(), 0, &history()), Decision::Ask(vec![AskReason::NewSeller("new_seller".to_string()), AskReason::IncreasedPrice("chg-01".to_string(), 200, 100)]));
 }
