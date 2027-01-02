@@ -27,7 +27,7 @@ fn rules() -> Rules {
 }
 
 fn decide(order: &Order, spent_today: u64) -> Decision {
-    evaluate(order, &rules(), spent_today, &HashMap::new())
+    evaluate(order, &rules(), spent_today, &HashMap::from([("chg-01".to_string(), ItemRecord { last_unit_price: u64::MAX })]))
 }  
 
 #[test]
@@ -234,4 +234,15 @@ fn ask_for_new_seller_and_price_increase(){
     let order = Order { lines: vec![new_seller] };
 
     assert_eq!(evaluate(&order, &rules(), 0, &history()), Decision::Ask(vec![AskReason::NewSeller("new_seller".to_string()), AskReason::IncreasedPrice("chg-01".to_string(), 200, 100)]));
+}
+
+#[test]
+fn new_item_order(){
+    let new_item = Line {
+        item_id : "tv-01".to_string(),
+        ..line(1, 15000)
+    };
+
+    let order = Order{lines: vec![new_item]};
+    assert_eq!(evaluate(&order, &rules(), 0, &history()), Decision::Ask(vec![AskReason::FirstTimeBuy("tv-01".to_string(), 15000)]));
 }

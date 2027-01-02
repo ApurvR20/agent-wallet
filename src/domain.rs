@@ -10,7 +10,8 @@ pub enum Decision {
 #[derive(Debug, PartialEq)]
 pub enum AskReason {
     NewSeller(String),
-    IncreasedPrice(String,u64,u64) //item_id,new price, old price
+    IncreasedPrice(String,u64,u64), //item_id,new price, old price,
+    FirstTimeBuy(String, u64)
 }
 
 #[derive(Debug, PartialEq)]

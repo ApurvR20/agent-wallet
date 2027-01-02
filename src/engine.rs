@@ -1,6 +1,3 @@
-//need differentiation bw unit price and actual price for goods that cant be unit priced?
-//does evaluate needs to have access to past price ledger, or helper function is better?
-
 use std::collections::{HashMap};
 
 use crate::domain::{AskReason, Blocklist, Decision, ItemRecord, Line, Order, Reason, Rules};
@@ -64,6 +61,10 @@ fn collect_asks(
             record.last_unit_price
             ));
         }
+    }
+
+    if !history.contains_key(&line.item_id) {
+        asks.push(AskReason::FirstTimeBuy(line.item_id.clone(), line.unit_price));
     }
 
     asks
